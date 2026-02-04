@@ -42,6 +42,7 @@ interface Song {
 export default function SongEditor() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
+  const { colors, getFontStyle } = useTheme();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [song, setSong] = useState<Song | null>(null);
@@ -121,29 +122,29 @@ export default function SongEditor() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={styles.centerContent}>
-          <ActivityIndicator size="large" color="#2196F3" />
-          <Text style={styles.loadingText}>Carregando música...</Text>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Carregando música...</Text>
         </View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.header}>
+        <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={24} color="#333" />
+            <Ionicons name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Editar Música</Text>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>Editar Música</Text>
           <TouchableOpacity
             onPress={saveSong}
-            style={[styles.saveButton, saving && styles.saveButtonDisabled]}
+            style={[styles.saveButton, { backgroundColor: saving ? colors.border : '#4CAF50' }]}
             disabled={saving}
           >
             {saving ? (
@@ -160,39 +161,39 @@ export default function SongEditor() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.section}>
-            <Text style={styles.label}>Título da Música</Text>
+            <Text style={[styles.label, { color: colors.text }]}>Título da Música</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { backgroundColor: colors.card, color: colors.text, borderColor: colors.border }, getFontStyle()]}
               value={title}
               onChangeText={setTitle}
               placeholder="Digite o título..."
-              placeholderTextColor="#999"
+              placeholderTextColor={colors.placeholder}
             />
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.label}>Artista</Text>
+            <Text style={[styles.label, { color: colors.text }]}>Artista</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { backgroundColor: colors.card, color: colors.text, borderColor: colors.border }, getFontStyle()]}
               value={artist}
               onChangeText={setArtist}
               placeholder="Digite o nome do artista..."
-              placeholderTextColor="#999"
+              placeholderTextColor={colors.placeholder}
             />
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.label}>Letra da Música</Text>
-            <Text style={styles.hint}>
+            <Text style={[styles.label, { color: colors.text }]}>Letra da Música</Text>
+            <Text style={[styles.hint, { color: colors.textSecondary }]}>
               Digite a letra da música. Na próxima versão, você poderá adicionar cifras
               acima das palavras.
             </Text>
             <TextInput
-              style={[styles.input, styles.lyricsInput]}
+              style={[styles.input, styles.lyricsInput, { backgroundColor: colors.card, color: colors.text, borderColor: colors.border }, getFontStyle()]}
               value={lyricsText}
               onChangeText={setLyricsText}
               placeholder="Digite a letra da música..."
-              placeholderTextColor="#999"
+              placeholderTextColor={colors.placeholder}
               multiline
               textAlignVertical="top"
             />
@@ -206,7 +207,6 @@ export default function SongEditor() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
   },
   header: {
     flexDirection: 'row',
@@ -214,9 +214,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
   },
   backButton: {
     padding: 4,
@@ -224,20 +222,15 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
     flex: 1,
     marginLeft: 16,
   },
   saveButton: {
-    backgroundColor: '#4CAF50',
     width: 40,
     height: 40,
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  saveButtonDisabled: {
-    backgroundColor: '#999',
   },
   content: {
     flex: 1,
@@ -251,23 +244,18 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
     marginBottom: 8,
   },
   hint: {
     fontSize: 12,
-    color: '#666',
     marginBottom: 8,
     fontStyle: 'italic',
   },
   input: {
-    backgroundColor: '#fff',
     borderRadius: 8,
     padding: 16,
     fontSize: 16,
-    color: '#333',
     borderWidth: 1,
-    borderColor: '#ddd',
   },
   lyricsInput: {
     minHeight: 300,
@@ -281,6 +269,5 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 16,
-    color: '#666',
   },
 });

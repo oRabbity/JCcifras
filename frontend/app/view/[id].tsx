@@ -7,10 +7,12 @@ import {
   Alert,
   ActivityIndicator,
   ScrollView,
+  Share,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../contexts/ThemeContext';
 
 const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 
@@ -38,6 +40,7 @@ interface Song {
 export default function SongViewer() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
+  const { colors, getFontStyle } = useTheme();
   const [loading, setLoading] = useState(true);
   const [song, setSong] = useState<Song | null>(null);
 
@@ -65,12 +68,30 @@ export default function SongViewer() {
     }
   };
 
+  const shareSong = async () => {
+    if (!song) return;
+    
+    try {
+      const lyricsText = song.content.lines.map(line => line.text).join('\n');
+      const message = `🎵 ${song.title}${
+        song.artist ? `\n👤 ${song.artist}` : ''
+      }\n\n${lyricsText}\n\nCompartilhado via JCcifras`;
+      
+      await Share.share({
+        message,
+        title: song.title,
+      });
+    } catch (error) {
+      console.error('Error sharing:', error);
+    }
+  };
+
   if (loading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={styles.centerContent}>
-          <ActivityIndicator size="large" color="#2196F3" />
-          <Text style={styles.loadingText}>Carregando música...</Text>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Carregando música...</Text>
         </View>
       </SafeAreaView>
     );
@@ -81,51 +102,59 @@ export default function SongViewer() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#333" />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerInfo}>
-          <Text style={styles.headerTitle} numberOfLines={1}>
+          <Text style={[styles.headerTitle, { color: colors.text }, getFontStyle()]} numberOfLines={1}>
             {song.title}
           </Text>
           {song.artist && (
-            <Text style={styles.headerArtist} numberOfLines={1}>
+            <Text style={[styles.headerArtist, { color: colors.textSecondary }, getFontStyle()]} numberOfLines={1}>
               {song.artist}
             </Text>
           )}
         </View>
-        <TouchableOpacity
-          onPress={() => router.push(`/editor/${song.id}`)}
-          style={styles.editButton}
-        >
-          <Ionicons name="create-outline" size={24} color="#2196F3" />
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity
+            onPress={shareSong}
+            style={styles.headerButton}
+          >
+            <Ionicons name="share-outline" size={24} color={colors.primary} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => router.push(`/editor/${song.id}`)}
+            style={styles.headerButton}
+          >
+            <Ionicons name="create-outline" size={24} color={colors.primary} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView
         style={styles.content}
         contentContainerStyle={styles.contentContainer}
       >
-        <View style={styles.lyricsContainer}>
+        <View style={[styles.lyricsContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
           {song.content.lines.map((line, index) => (
             <View key={index} style={styles.lineContainer}>
               {line.chords.length > 0 && (
                 <View style={styles.chordsLine}>
-                  <Text style={styles.chordsText}>
+                  <Text style={[styles.chordsText, { color: colors.primary }, getFontStyle()]}>
                     {line.chords.map(c => c.chord).join(' ')}
                   </Text>
                 </View>
               )}
-              <Text style={styles.lyricsText}>{line.text || ' '}</Text>
+              <Text style={[styles.lyricsText, { color: colors.text }, getFontStyle()]}>{line.text || ' '}</Text>
             </View>
           ))}
         </View>
 
-        <View style={styles.infoBox}>
-          <Ionicons name="information-circle-outline" size={20} color="#666" />
-          <Text style={styles.infoText}>
+        <View style={[styles.infoBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Ionicons name="information-circle-outline" size={20} color={colors.textSecondary} />
+          <Text style={[styles.infoText, { color: colors.textSecondary }]}>
             Modo de visualização simples. Em breve: visualização otimizada com múltiplas
             colunas e ajuste automático de fonte.
           </Text>
@@ -138,16 +167,13 @@ export default function SongViewer() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
   },
   backButton: {
     padding: 4,
@@ -160,14 +186,16 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
   },
   headerArtist: {
     fontSize: 14,
-    color: '#666',
     marginTop: 2,
   },
-  editButton: {
+  headerActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  headerButton: {
     padding: 4,
   },
   content: {
@@ -177,9 +205,9 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   lyricsContainer: {
-    backgroundColor: '#f9f9f9',
     borderRadius: 12,
     padding: 20,
+    borderWidth: 1,
   },
   lineContainer: {
     marginBottom: 8,
@@ -190,26 +218,23 @@ const styles = StyleSheet.create({
   chordsText: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#2196F3',
     fontFamily: 'monospace',
   },
   lyricsText: {
     fontSize: 16,
-    color: '#333',
     lineHeight: 24,
   },
   infoBox: {
     flexDirection: 'row',
-    backgroundColor: '#E3F2FD',
     borderRadius: 8,
     padding: 16,
     marginTop: 24,
     alignItems: 'flex-start',
+    borderWidth: 1,
   },
   infoText: {
     flex: 1,
     fontSize: 14,
-    color: '#666',
     marginLeft: 12,
     lineHeight: 20,
   },
@@ -221,6 +246,5 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 16,
-    color: '#666',
   },
 });
