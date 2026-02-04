@@ -41,7 +41,7 @@ interface Song {
 export default function SongViewer() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
-  const { colors, getFontStyle, fontSize, getFontSizeValue, twoColumnMode, setTwoColumnMode } = useTheme();
+  const { colors, getFontStyle, fontSize, setFontSize, getFontSizeValue, twoColumnMode, setTwoColumnMode } = useTheme();
   const [loading, setLoading] = useState(true);
   const [song, setSong] = useState<Song | null>(null);
   
