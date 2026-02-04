@@ -152,19 +152,28 @@ export default function SongLibrary() {
         <View style={styles.songActions}>
           <TouchableOpacity
             style={styles.actionButton}
-            onPress={() => shareSong(item)}
+            onPress={(e) => {
+              e.stopPropagation();
+              shareSong(item);
+            }}
           >
             <Ionicons name="share-outline" size={22} color={colors.primary} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.actionButton}
-            onPress={() => router.push(`/editor/${item.id}`)}
+            onPress={(e) => {
+              e.stopPropagation();
+              router.push(`/editor/${item.id}`);
+            }}
           >
             <Ionicons name="create-outline" size={22} color={colors.primary} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.actionButton}
-            onPress={() => deleteSong(item.id, item.title)}
+            onPress={(e) => {
+              e.stopPropagation();
+              confirmDelete(item.id, item.title);
+            }}
           >
             <Ionicons name="trash-outline" size={22} color={colors.error} />
           </TouchableOpacity>
