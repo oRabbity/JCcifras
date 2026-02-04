@@ -198,7 +198,11 @@ export default function SongLibrary() {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <View style={styles.headerLeft}>
-          <Ionicons name="musical-notes" size={32} color={colors.primary} />
+          <Image 
+            source={require('../assets/images/jccifras-logo.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
           <Text style={[styles.headerTitle, { color: colors.text }]}>JCcifras</Text>
         </View>
         <View style={styles.headerRight}>
