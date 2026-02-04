@@ -8,11 +8,12 @@ import {
   ActivityIndicator,
   TextInput,
   Alert,
-  Platform,
+  Share,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '../contexts/ThemeContext';
 
 const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 
@@ -26,6 +27,7 @@ interface Song {
 
 export default function SongLibrary() {
   const router = useRouter();
+  const { colors, getFontStyle } = useTheme();
   const [songs, setSongs] = useState<Song[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -79,11 +81,14 @@ export default function SongLibrary() {
   const deleteSong = async (id: string, title: string) => {
     Alert.alert(
       'Confirmar Exclusão',
-      `Deseja realmente excluir "${title}"?`,
+      `Realmente deseja apagar "${title}"?`,
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { 
+          text: 'Cancelar', 
+          style: 'cancel' 
+        },
         {
-          text: 'Excluir',
+          text: 'Apagar',
           style: 'destructive',
           onPress: async () => {
             try {
@@ -93,17 +98,31 @@ export default function SongLibrary() {
 
               if (response.ok) {
                 loadSongs();
+                Alert.alert('Sucesso', 'Música apagada com sucesso');
               } else {
-                Alert.alert('Erro', 'Não foi possível excluir a música');
+                Alert.alert('Erro', 'Não foi possível apagar a música');
               }
             } catch (error) {
               console.error('Error deleting song:', error);
-              Alert.alert('Erro', 'Erro ao excluir música');
+              Alert.alert('Erro', 'Erro ao apagar música');
             }
           },
         },
       ]
     );
+  };
+
+  const shareSong = async (song: Song) => {
+    try {
+      const message = `🎵 ${song.title}${song.artist ? `\n👤 ${song.artist}` : ''}\n\nCompartilhado via JCcifras`;
+      
+      await Share.share({
+        message,
+        title: song.title,
+      });
+    } catch (error) {
+      console.error('Error sharing:', error);
+    }
   };
 
   const filteredSongs = songs.filter(
@@ -114,17 +133,17 @@ export default function SongLibrary() {
 
   const renderSongItem = ({ item }: { item: Song }) => (
     <TouchableOpacity
-      style={styles.songCard}
+      style={[styles.songCard, { backgroundColor: colors.card, borderColor: colors.border }]}
       onPress={() => router.push(`/view/${item.id}`)}
       activeOpacity={0.7}
     >
       <View style={styles.songCardContent}>
         <View style={styles.songInfo}>
-          <Text style={styles.songTitle} numberOfLines={1}>
+          <Text style={[styles.songTitle, { color: colors.text }, getFontStyle()]} numberOfLines={1}>
             {item.title}
           </Text>
           {item.artist && (
-            <Text style={styles.songArtist} numberOfLines={1}>
+            <Text style={[styles.songArtist, { color: colors.textSecondary }, getFontStyle()]} numberOfLines={1}>
               {item.artist}
             </Text>
           )}
@@ -132,15 +151,21 @@ export default function SongLibrary() {
         <View style={styles.songActions}>
           <TouchableOpacity
             style={styles.actionButton}
+            onPress={() => shareSong(item)}
+          >
+            <Ionicons name="share-outline" size={22} color={colors.primary} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.actionButton}
             onPress={() => router.push(`/editor/${item.id}`)}
           >
-            <Ionicons name="create-outline" size={24} color="#2196F3" />
+            <Ionicons name="create-outline" size={22} color={colors.primary} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.actionButton}
             onPress={() => deleteSong(item.id, item.title)}
           >
-            <Ionicons name="trash-outline" size={24} color="#F44336" />
+            <Ionicons name="trash-outline" size={22} color={colors.error} />
           </TouchableOpacity>
         </View>
       </View>
@@ -149,30 +174,41 @@ export default function SongLibrary() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={styles.centerContent}>
-          <ActivityIndicator size="large" color="#2196F3" />
-          <Text style={styles.loadingText}>Carregando músicas...</Text>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Carregando músicas...</Text>
         </View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Minhas Cifras</Text>
-        <TouchableOpacity style={styles.addButton} onPress={createNewSong}>
-          <Ionicons name="add" size={28} color="#fff" />
-        </TouchableOpacity>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+        <View style={styles.headerLeft}>
+          <Ionicons name="musical-notes" size={32} color={colors.primary} />
+          <Text style={[styles.headerTitle, { color: colors.text }]}>JCcifras</Text>
+        </View>
+        <View style={styles.headerRight}>
+          <TouchableOpacity 
+            style={styles.settingsButton} 
+            onPress={() => router.push('/settings')}
+          >
+            <Ionicons name="settings-outline" size={26} color={colors.text} />
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.addButton, { backgroundColor: colors.primary }]} onPress={createNewSong}>
+            <Ionicons name="add" size={28} color="#fff" />
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <View style={styles.searchContainer}>
-        <Ionicons name="search" size={20} color="#999" style={styles.searchIcon} />
+      <View style={[styles.searchContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <Ionicons name="search" size={20} color={colors.placeholder} style={styles.searchIcon} />
         <TextInput
-          style={styles.searchInput}
+          style={[styles.searchInput, { color: colors.text }]}
           placeholder="Buscar músicas ou artistas..."
-          placeholderTextColor="#999"
+          placeholderTextColor={colors.placeholder}
           value={searchQuery}
           onChangeText={setSearchQuery}
         />
@@ -180,11 +216,11 @@ export default function SongLibrary() {
 
       {filteredSongs.length === 0 ? (
         <View style={styles.emptyState}>
-          <Ionicons name="musical-notes-outline" size={64} color="#ccc" />
-          <Text style={styles.emptyStateText}>
+          <Ionicons name="musical-notes-outline" size={64} color={colors.border} />
+          <Text style={[styles.emptyStateText, { color: colors.textSecondary }]}>
             {searchQuery ? 'Nenhuma música encontrada' : 'Nenhuma música ainda'}
           </Text>
-          <Text style={styles.emptyStateSubtext}>
+          <Text style={[styles.emptyStateSubtext, { color: colors.placeholder }]}>
             {searchQuery
               ? 'Tente buscar por outro termo'
               : 'Toque no botão + para criar sua primeira cifra'}
@@ -206,7 +242,6 @@ export default function SongLibrary() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
   },
   header: {
     flexDirection: 'row',
@@ -214,17 +249,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
   },
   headerTitle: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#333',
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  settingsButton: {
+    padding: 4,
   },
   addButton: {
-    backgroundColor: '#2196F3',
     width: 48,
     height: 48,
     borderRadius: 24,
@@ -239,16 +283,11 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
     marginHorizontal: 16,
     marginVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    borderWidth: 1,
   },
   searchIcon: {
     marginRight: 8,
@@ -257,15 +296,14 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     paddingVertical: 12,
-    color: '#333',
   },
   listContent: {
     padding: 16,
   },
   songCard: {
-    backgroundColor: '#fff',
     borderRadius: 12,
     marginBottom: 12,
+    borderWidth: 1,
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -284,16 +322,14 @@ const styles = StyleSheet.create({
   songTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
     marginBottom: 4,
   },
   songArtist: {
     fontSize: 14,
-    color: '#666',
   },
   songActions: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 4,
   },
   actionButton: {
     padding: 8,
@@ -306,7 +342,6 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 16,
-    color: '#666',
   },
   emptyState: {
     flex: 1,
@@ -317,13 +352,11 @@ const styles = StyleSheet.create({
   emptyStateText: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#666',
     marginTop: 16,
     textAlign: 'center',
   },
   emptyStateSubtext: {
     fontSize: 14,
-    color: '#999',
     marginTop: 8,
     textAlign: 'center',
   },
