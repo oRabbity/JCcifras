@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type ThemeMode = 'light' | 'dark';
 type FontFamily = 'system' | 'serif' | 'monospace';
+type FontSize = 'small' | 'medium' | 'large' | 'xlarge';
 
 interface ThemeColors {
   background: string;
@@ -24,6 +25,11 @@ interface ThemeContextType {
   fontFamily: FontFamily;
   setFontFamily: (font: FontFamily) => void;
   getFontStyle: () => any;
+  fontSize: FontSize;
+  setFontSize: (size: FontSize) => void;
+  getFontSizeValue: () => number;
+  twoColumnMode: boolean;
+  setTwoColumnMode: (enabled: boolean) => void;
 }
 
 const lightColors: ThemeColors = {
