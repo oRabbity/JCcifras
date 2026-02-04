@@ -9,6 +9,7 @@ import {
   TextInput,
   Alert,
   Share,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
