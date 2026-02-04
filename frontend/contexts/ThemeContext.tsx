@@ -63,6 +63,8 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [themeMode, setThemeMode] = useState<ThemeMode>('light');
   const [fontFamily, setFontFamilyState] = useState<FontFamily>('system');
+  const [fontSize, setFontSizeState] = useState<FontSize>('medium');
+  const [twoColumnMode, setTwoColumnModeState] = useState(false);
 
   useEffect(() => {
     loadPreferences();
@@ -72,6 +74,8 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     try {
       const savedTheme = await AsyncStorage.getItem('theme');
       const savedFont = await AsyncStorage.getItem('fontFamily');
+      const savedFontSize = await AsyncStorage.getItem('fontSize');
+      const savedColumnMode = await AsyncStorage.getItem('twoColumnMode');
       
       if (savedTheme === 'dark' || savedTheme === 'light') {
         setThemeMode(savedTheme);
@@ -79,6 +83,14 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
       
       if (savedFont === 'system' || savedFont === 'serif' || savedFont === 'monospace') {
         setFontFamilyState(savedFont);
+      }
+
+      if (savedFontSize === 'small' || savedFontSize === 'medium' || savedFontSize === 'large' || savedFontSize === 'xlarge') {
+        setFontSizeState(savedFontSize);
+      }
+
+      if (savedColumnMode !== null) {
+        setTwoColumnModeState(savedColumnMode === 'true');
       }
     } catch (error) {
       console.error('Error loading preferences:', error);
@@ -104,6 +116,24 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const setFontSize = async (size: FontSize) => {
+    setFontSizeState(size);
+    try {
+      await AsyncStorage.setItem('fontSize', size);
+    } catch (error) {
+      console.error('Error saving font size:', error);
+    }
+  };
+
+  const setTwoColumnMode = async (enabled: boolean) => {
+    setTwoColumnModeState(enabled);
+    try {
+      await AsyncStorage.setItem('twoColumnMode', enabled.toString());
+    } catch (error) {
+      console.error('Error saving column mode:', error);
+    }
+  };
+
   const getFontStyle = () => {
     switch (fontFamily) {
       case 'serif':
@@ -112,6 +142,21 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
         return { fontFamily: 'monospace' };
       default:
         return {};
+    }
+  };
+
+  const getFontSizeValue = () => {
+    switch (fontSize) {
+      case 'small':
+        return 14;
+      case 'medium':
+        return 16;
+      case 'large':
+        return 18;
+      case 'xlarge':
+        return 22;
+      default:
+        return 16;
     }
   };
 
@@ -126,6 +171,11 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
         fontFamily,
         setFontFamily,
         getFontStyle,
+        fontSize,
+        setFontSize,
+        getFontSizeValue,
+        twoColumnMode,
+        setTwoColumnMode,
       }}
     >
       {children}
