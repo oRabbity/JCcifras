@@ -116,7 +116,11 @@ export default function Settings() {
           
           <View style={[styles.aboutCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.logoContainer}>
-              <Ionicons name="musical-notes" size={48} color={colors.primary} />
+              <Image 
+                source={require('../assets/images/jccifras-logo.png')}
+                style={styles.aboutLogo}
+                resizeMode="contain"
+              />
               <Text style={[styles.appName, { color: colors.text }]}>JCcifras</Text>
               <Text style={[styles.appVersion, { color: colors.textSecondary }]}>Versão 1.0.0</Text>
             </View>
