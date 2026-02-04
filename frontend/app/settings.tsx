@@ -212,6 +212,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
   },
+  aboutLogo: {
+    width: 80,
+    height: 80,
+  },
   appName: {
     fontSize: 24,
     fontWeight: 'bold',
