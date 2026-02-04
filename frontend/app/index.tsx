@@ -271,6 +271,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
+  logo: {
+    width: 40,
+    height: 40,
+  },
   headerTitle: {
     fontSize: 28,
     fontWeight: 'bold',
