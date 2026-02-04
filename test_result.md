@@ -107,15 +107,18 @@ user_problem_statement: "Android tablet chord sheet app (cifras musicais) with m
 backend:
   - task: "Song CRUD API endpoints"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Created complete backend with Song model (title, artist, content with lines and chord positions). Endpoints: POST /api/songs, GET /api/songs, GET /api/songs/{id}, PUT /api/songs/{id}, DELETE /api/songs/{id}"
+      - working: true
+        agent: "testing"
+        comment: "BACKEND CRUD TESTING COMPLETED ✅ All core CRUD operations working: ✅ POST /api/songs (create) - creates song with ID, title, artist, content ✅ GET /api/songs (list all) - returns array of songs ✅ GET /api/songs/{id} (get specific) - returns complete song with content ✅ PUT /api/songs/{id} (update) - successfully updates title and content with chord positions ✅ DELETE /api/songs/{id} (delete) - successfully deletes song ✅ Data persistence verified - updates saved correctly ✅ Complex chord structures supported (multiple chords per line) Minor: Error handling returns 400 instead of 404 for deleted songs due to exception catch-all, but deletion functionality works correctly"
 
 frontend:
   - task: "Song Library screen"
