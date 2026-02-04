@@ -78,7 +78,7 @@ export default function SongLibrary() {
     }
   };
 
-  const deleteSong = async (id: string, title: string) => {
+  const confirmDelete = (id: string, title: string) => {
     Alert.alert(
       'Confirmar Exclusão',
       `Realmente deseja apagar "${title}"?`,
@@ -90,26 +90,27 @@ export default function SongLibrary() {
         {
           text: 'Apagar',
           style: 'destructive',
-          onPress: async () => {
-            try {
-              const response = await fetch(`${BACKEND_URL}/api/songs/${id}`, {
-                method: 'DELETE',
-              });
-
-              if (response.ok) {
-                loadSongs();
-                Alert.alert('Sucesso', 'Música apagada com sucesso');
-              } else {
-                Alert.alert('Erro', 'Não foi possível apagar a música');
-              }
-            } catch (error) {
-              console.error('Error deleting song:', error);
-              Alert.alert('Erro', 'Erro ao apagar música');
-            }
-          },
+          onPress: () => deleteSong(id),
         },
       ]
     );
+  };
+
+  const deleteSong = async (id: string) => {
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/songs/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        await loadSongs();
+      } else {
+        Alert.alert('Erro', 'Não foi possível apagar a música');
+      }
+    } catch (error) {
+      console.error('Error deleting song:', error);
+      Alert.alert('Erro', 'Erro ao apagar música');
+    }
   };
 
   const shareSong = async (song: Song) => {
