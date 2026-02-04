@@ -311,27 +311,29 @@ export default function SongViewer() {
             { value: 'medium' as const, label: 'Médio' },
             { value: 'large' as const, label: 'Grande' },
             { value: 'xlarge' as const, label: 'Extra Grande' },
-          ].map((option) => (
-            <TouchableOpacity
-              key={option.value}
-              onPress={async () => {
-                const { setFontSize } = useTheme();
-                await setFontSize(option.value);
-                setShowFontSizeMenu(false);
-              }}
-              style={[
-                styles.fontSizeOption,
-                fontSize === option.value && { backgroundColor: colors.primary + '20' }
-              ]}
-            >
-              <Text style={[styles.fontSizeOptionText, { color: colors.text }]}>
-                {option.label}
-              </Text>
-              {fontSize === option.value && (
-                <Ionicons name="checkmark" size={20} color={colors.primary} />
-              )}
-            </TouchableOpacity>
-          ))}
+          ].map((option) => {
+            const { setFontSize: setSize } = useTheme();
+            return (
+              <TouchableOpacity
+                key={option.value}
+                onPress={() => {
+                  setSize(option.value);
+                  setShowFontSizeMenu(false);
+                }}
+                style={[
+                  styles.fontSizeOption,
+                  fontSize === option.value && { backgroundColor: colors.primary + '20' }
+                ]}
+              >
+                <Text style={[styles.fontSizeOptionText, { color: colors.text }]}>
+                  {option.label}
+                </Text>
+                {fontSize === option.value && (
+                  <Ionicons name="checkmark" size={20} color={colors.primary} />
+                )}
+              </TouchableOpacity>
+            );
+          })}
         </View>
       )}
 
